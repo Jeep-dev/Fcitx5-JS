@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const path='app/src/main/java/org/fcitx/fcitx5/android/input/keyboard/';
+const source=fs.readFileSync(path+'CodeSwipes.kt','utf8');
+const m=Object.fromEntries([...source.matchAll(/"([A-Z])" to "([^"]+)"/g)].map(([,k,s])=>[k,s]));
+assert.equal(Object.keys(m).length,26);
+assert.equal(new Set(Object.values(m)).size,26);
+for(const s of Object.values(m)) assert.match(s,/^[!-~]+$/);
+const up=letters=>[...letters].map(k=>m[k]).join('');
+assert.equal(up('TYRUEI'), '(){}[]');
+assert.equal(up('GHNSKVBCM'),'=>===!==&&||?.??...//');
+const demo='const get '+m.F+' obj '+m.G+' obj'+m.V+'value '+m.B+' 0'+m.P+' return get('+m.R+'value'+m.O+' 42'+m.U+')';
+assert.equal(Function(demo)(),42);
+console.log(demo);
